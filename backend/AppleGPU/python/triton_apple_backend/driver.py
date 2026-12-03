@@ -135,12 +135,28 @@ def _torch_installed():
         return False
 
 
+def _torch_bridge_built():
+    """metal_torch is built only where torch was (a Python torch publishes no
+    build for gets the native runtime only)."""
+    try:
+        return _importlib_util.find_spec("triton_apple_backend.metal_torch") is not None
+    except Exception:
+        return False
+
+
 def _runtime():
-    """Torch wins whenever it is installed; metal_native serves a box without
-    it."""
+    """Torch wins whenever it and its bridge are installed; metal_native serves
+    a box without them. Torch installed beside a build without the bridge is
+    said once, then served natively."""
     global _RUNTIME
     if _RUNTIME is None:
-        _RUNTIME = (_TorchRuntime if _torch_installed() else _NativeRuntime)()
+        torch_here = _torch_installed()
+        bridge = _torch_bridge_built()
+        if torch_here and not bridge:
+            import warnings
+            warnings.warn("triton_apple_backend: torch is installed but this build has no torch bridge "
+                          "(metal_torch); the native Metal runtime serves it", RuntimeWarning, stacklevel=2)
+        _RUNTIME = (_TorchRuntime if torch_here and bridge else _NativeRuntime)()
         if isinstance(_RUNTIME, _TorchRuntime):
             _check_asserts_on_torch_sync(_RUNTIME)
     return _RUNTIME

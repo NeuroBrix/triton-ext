@@ -160,10 +160,15 @@ if(APPLE)
 
     find_package(Python COMPONENTS Interpreter Development.Module REQUIRED)
     list(APPEND CMAKE_PREFIX_PATH "${Python_SITEARCH}/torch/share/cmake")
-    # Required, not optional: the driver dispatches through torch's MPS stream
-    # and has no other runtime. Failing here beats producing a wheel whose
-    # backend silently deactivates at import.
-    find_package(Torch REQUIRED)
+    # The torch bridge (metal_torch) serves the driver's torch runtime, which it
+    # takes only when torch AND this bridge are installed; metal_native serves
+    # every box without them. A Python that torch publishes no build for (3.15
+    # with torch 2.14) gets the native runtime only, and the build says so.
+    find_package(Torch QUIET)
+    if(NOT Torch_FOUND)
+        message(STATUS "torch not found for this Python: metal_torch is not built; "
+                       "the native runtime (metal_native) serves the backend")
+    endif()
     set(BRIDGE_PY
         "${CMAKE_CURRENT_SOURCE_DIR}/python/triton_apple_backend")
 
@@ -180,22 +185,24 @@ if(APPLE)
     install(TARGETS metal_native LIBRARY DESTINATION triton_apple_backend)
     add_dependencies(TritonAppleGPUBackend metal_native)
 
-    python_add_library(metal_torch MODULE "${BRIDGE_PY}/metal_torch.mm"
-                       WITH_SOABI)
-    target_compile_options(metal_torch PRIVATE
-        -std=c++20 -O3 -Wno-deprecated-declarations)
-    target_link_libraries(metal_torch PRIVATE "${TORCH_LIBRARIES}"
-        "-framework Metal" "-framework Foundation")
-    target_link_options(metal_torch PRIVATE -undefined dynamic_lookup)
-    # THPVariable_* lives in libtorch_python, which TORCH_LIBRARIES omits.
-    get_filename_component(TORCH_LIB_DIR "${TORCH_LIBRARY}" DIRECTORY)
-    find_library(TORCH_PYTHON_LIBRARY torch_python PATHS "${TORCH_LIB_DIR}"
-                 NO_DEFAULT_PATH REQUIRED)
-    target_link_libraries(metal_torch PRIVATE "${TORCH_PYTHON_LIBRARY}")
-    # This module installs beside torch/ in site-packages.
-    set_target_properties(metal_torch PROPERTIES
-        INSTALL_RPATH "@loader_path/../torch/lib"
-        BUILD_WITH_INSTALL_RPATH TRUE)
-    install(TARGETS metal_torch LIBRARY DESTINATION triton_apple_backend)
-    add_dependencies(TritonAppleGPUBackend metal_torch)
+    if(Torch_FOUND)
+        python_add_library(metal_torch MODULE "${BRIDGE_PY}/metal_torch.mm"
+                           WITH_SOABI)
+        target_compile_options(metal_torch PRIVATE
+            -std=c++20 -O3 -Wno-deprecated-declarations)
+        target_link_libraries(metal_torch PRIVATE "${TORCH_LIBRARIES}"
+            "-framework Metal" "-framework Foundation")
+        target_link_options(metal_torch PRIVATE -undefined dynamic_lookup)
+        # THPVariable_* lives in libtorch_python, which TORCH_LIBRARIES omits.
+        get_filename_component(TORCH_LIB_DIR "${TORCH_LIBRARY}" DIRECTORY)
+        find_library(TORCH_PYTHON_LIBRARY torch_python PATHS "${TORCH_LIB_DIR}"
+                     NO_DEFAULT_PATH REQUIRED)
+        target_link_libraries(metal_torch PRIVATE "${TORCH_PYTHON_LIBRARY}")
+        # This module installs beside torch/ in site-packages.
+        set_target_properties(metal_torch PROPERTIES
+            INSTALL_RPATH "@loader_path/../torch/lib"
+            BUILD_WITH_INSTALL_RPATH TRUE)
+        install(TARGETS metal_torch LIBRARY DESTINATION triton_apple_backend)
+        add_dependencies(TritonAppleGPUBackend metal_torch)
+    endif()
 endif()
