@@ -1,10 +1,12 @@
 # NeuroBrix build of the Apple GPU (Metal) backend for Triton
 
+[![Sponsor](https://img.shields.io/badge/Sponsor-%E2%9D%A4-ea4aaa?logo=githubsponsors&logoColor=white)](https://github.com/sponsors/NeuroBrix)
+
 This is the NeuroBrix build of the Apple GPU backend for Triton: the backend the [NeuroBrix](https://github.com/NeuroBrix/neurobrix)
 engine runs on macOS, built, tested, measured and shipped by the NeuroBrix project. It is not an official Triton distribution.
 
 **Maintainer:** Hocine Benkelaya ([benkelaya](https://github.com/benkelaya)), for the NeuroBrix project
-([github.com/NeuroBrix/neurobrix](https://github.com/NeuroBrix/neurobrix), [neurobrix.es](https://neurobrix.es)).
+([github.com/NeuroBrix/neurobrix](https://github.com/NeuroBrix/neurobrix), [neurobrix.org](https://neurobrix.org)).
 
 It is based on the Apple GPU backend proposed upstream in
 [triton-lang/triton-ext#126](https://github.com/triton-lang/triton-ext/pull/126). Branch `nbx/apple` carries our fix on top:
@@ -169,6 +171,11 @@ import triton
 import triton-<extension>
 ...
 ```
+
+## Support NeuroBrix
+
+NeuroBrix is open source and built in the open. If it saves you time or runs your models on the GPU you already own, you can help it grow through [GitHub Sponsors](https://github.com/sponsors/NeuroBrix).
+Questions about supporting the project: contact@neurobrix.org
 
 [arithmetic-intensity]: ./pass/ArithmeticIntensity/
 [build_llvm]: https://github.com/triton-lang/triton/blob/main/scripts/build-llvm-project.sh
