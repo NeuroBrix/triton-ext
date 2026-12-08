@@ -4,7 +4,7 @@ This is the NeuroBrix build of the Apple GPU backend for Triton: the backend the
 engine runs on macOS, built, tested, measured and shipped by the NeuroBrix project. It is not an official Triton distribution.
 
 **Maintainer:** Hocine Benkelaya ([benkelaya](https://github.com/benkelaya)), for the NeuroBrix project
-([github.com/NeuroBrix/neurobrix](https://github.com/NeuroBrix/neurobrix), [neurobrix.es](https://neurobrix.es)).
+([github.com/NeuroBrix/neurobrix](https://github.com/NeuroBrix/neurobrix), [neurobrix.org](https://neurobrix.org)).
 
 It is based on the Apple GPU backend proposed upstream in
 [triton-lang/triton-ext#126](https://github.com/triton-lang/triton-ext/pull/126). Branch `nbx/apple` carries our fix on top:
